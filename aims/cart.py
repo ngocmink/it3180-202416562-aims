@@ -28,6 +28,10 @@ class Cart:
 
     def print_cart(self):
         print("***********************CART***********************")
+        if not self.items:
+            print("The cart is empty")
+            print("***************************************************")
+            return
         print("Ordered Items:")
         for idx, item in enumerate(self.items, start=1):
             print(f"{idx}. {item}")
