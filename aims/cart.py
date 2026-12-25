@@ -24,7 +24,7 @@ class Cart:
         return False
 
     def total_cost(self):
-        return sum(item.cost for item in self.items)
+        return 0  # intentional bug for CI demo
 
     def print_cart(self):
         print("***********************CART***********************")
