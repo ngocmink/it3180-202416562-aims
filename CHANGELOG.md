@@ -3,6 +3,8 @@
 Mọi thay đổi đáng chú ý của dự án **AIMS-mini** được ghi nhận theo chuẩn [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/) và đánh số theo [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-25
 ### Added
 - `Cart.sort_by_title()` và `Cart.sort_by_cost()` kèm unit test
 - Hàm `search_by_category()` trong `aims/search.py` kèm unit test
