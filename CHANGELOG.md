@@ -4,6 +4,10 @@ Mọi thay đổi đáng chú ý của dự án **AIMS-mini** được ghi nhậ
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+### Fixed
+- `search_by_title()` không phân biệt hoa thường (#22)
+
 ## [1.0.0] - 2026-12-25
 ### Added
 - Mẫu Pull Request `.github/pull_request_template.md` và sơ đồ use case `docs/use-case.md`
