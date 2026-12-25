@@ -1,20 +1,22 @@
 # Câu hỏi thảo luận – Lab 03
 
-## 1. Merge base là gì? (Slide 43)
-- **Merge base** (tổ tiên chung gần nhất) của hai nhánh `A` và `B` là commit gần nhất mà cả `A` và `B` cùng xuất phát (có thể tìm bằng `git merge-base A B`).
-- Git thực hiện *three-way merge* bằng cách so sánh cả nhánh `A` lẫn nhánh `B` với **merge base**:
-  - Dòng chỉ thay đổi ở một bên -> tự động nhận thay đổi đó.
-  - Dòng thay đổi **khác nhau ở cả hai bên** so với merge base -> xảy ra **merge conflict**.
+## 1. Merge base là gì?
 
-## 2. Vì sao trên `master` và `release/*` phải dùng `git revert` thay vì `git reset`? (Slide 42–43)
-- `master` và `release/*` là các nhánh công khai/chia sẻ và được bảo vệ bằng branch protection (chặn force push).
-- **`git reset`** dời con trỏ nhánh về trước và **viết lại lịch sử** -> phá vỡ lịch sử chung của cả nhóm, đòi hỏi `push --force` và làm mất dấu kiểm toán (audit trail) trong SCM.
-- **`git revert`** tạo ra một **commit mới** đảo ngược thay đổi của commit cũ -> **không viết lại lịch sử**, giữ nguyên bằng chứng quá trình thay đổi, an toàn khi đẩy qua Pull Request (với merge commit phải dùng `git revert -m 1 <sha>` để chỉ định mainline parent).
+Merge base là commit tổ tiên chung gần nhất mà hai nhánh cùng tách ra, có thể xem nhanh bằng lệnh `git merge-base <nhánh-A> <nhánh-B>`.
 
-## 3. Phân biệt `reset --soft`, `--mixed`, `--hard` và `git reflog`
-| Lệnh | Tác động | Phạm vi dùng |
+Khi merge, Git so sánh thay đổi ở cả nhánh A lẫn nhánh B với merge base (three-way merge). Nếu một dòng chỉ có một bên sửa thì Git tự gộp; nếu cả hai bên đều sửa khác nhau trên cùng dòng (hoặc vùng dòng sát nhau) so với merge base thì sẽ phát sinh merge conflict để người lập trình tự quyết định.
+
+## 2. Vì sao trên `master` và `release/*` phải dùng `git revert` thay vì `git reset`?
+
+`master` và `release/*` là các nhánh chung đã chia sẻ cho cả nhóm (và thường bật branch protection chặn force push). Lệnh `git reset` lùi con trỏ nhánh về sau, tức là xóa bớt lịch sử cũ; nếu dùng trên nhánh chung sẽ làm lệch lịch sử với các máy khác và mất dấu vết đã từng có thay đổi đó.
+
+Trong khi đó, `git revert` giữ nguyên lịch sử cũ và tạo thêm một commit mới đảo ngược lại thay đổi trước đó. Cách này đi qua Pull Request bình thường và không ảnh hưởng tới ai đang pull code. Với merge commit cần thêm cờ `-m 1` để báo Git biết nhánh chính là parent thứ nhất.
+
+## 3. Phân biệt nhanh các chế độ `git reset` và `git reflog`
+
+| Lệnh | Thay đổi nằm ở đâu sau khi chạy | Trường hợp thường dùng |
 | --- | --- | --- |
-| `git reset --soft HEAD~1` | Bỏ commit, giữ thay đổi ở **Staging area** | Sửa/gộp commit chưa push |
-| `git reset --mixed HEAD~1` (mặc định) | Bỏ commit, đưa thay đổi về **Working directory** | Chọn lại file cần add trước khi commit |
-| `git reset --hard HEAD~1` | Bỏ commit và **xóa luôn thay đổi** ở Staging & Working dir | Hủy hẳn commit nháp cục bộ |
-| `git reflog` | Xem nhật ký di chuyển của `HEAD` | Cứu lại commit "đã mất" sau `reset --hard` |
+| `git reset --soft HEAD~1` | Giữ lại trong staging area | Bỏ commit gần nhất để sửa message hoặc gộp commit |
+| `git reset --mixed HEAD~1` (mặc định) | Đưa về working directory | Muốn chọn lọc lại file cần `git add` |
+| `git reset --hard HEAD~1` | Xóa cả ở staging và working directory | Bỏ hẳn thay đổi nháp trên nhánh cục bộ |
+| `git reflog` | Không đổi code, chỉ liệt kê lịch sử di chuyển của `HEAD` | Tìm lại SHA commit lỡ tay làm mất sau `reset --hard` |

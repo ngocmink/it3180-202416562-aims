@@ -1,23 +1,27 @@
 # Câu hỏi thảo luận – Lab 02
 
-## 1. Vì sao phải đồng bộ `master` trước khi gửi Pull Request? (Slide 35)
-- Nhánh tính năng thường được tạo từ một commit `master` cũ hơn; trong lúc phát triển song song, đồng đội có thể đã merge các thay đổi khác vào `master`.
-- Đồng bộ (`git fetch origin && git merge origin/master` hoặc `git rebase origin/master`) giúp **phát hiện và giải quyết xung đột (conflict) ngay trên máy cá nhân**, đồng thời **kiểm thử tích hợp** với phiên bản mới nhất trước khi reviewer mất thời gian duyệt.
-- Đảm bảo nguyên tắc SCM: *"thứ được review & test chính là thứ sẽ được tích hợp vào `master`"*.
+## 1. Vì sao cần đồng bộ với `master` trước khi gửi Pull Request?
 
-## 2. Khi nào KHÔNG được dùng `git rebase`? (Slide 35)
-- **Không bao giờ rebase các nhánh công khai/đã chia sẻ** như `master`, `release/*`, hoặc nhánh tính năng đang có người khác cùng pull và phát triển tiếp.
-- Lý do: `rebase` tạo ra các **commit SHA mới** (viết lại lịch sử), làm lệch lịch sử giữa máy bạn và các thành viên khác, buộc phải `push --force` và dễ gây mất commit hoặc xung đột dây chuyền.
-- Chỉ nên `rebase` trên commit/nhánh cục bộ chưa chia sẻ (hoặc nhánh cá nhân riêng biệt và cập nhật bằng `--force-with-lease`).
+Trong lúc mình code trên nhánh riêng, các thành viên khác có thể đã merge thêm PR vào `master`. Nếu không `git fetch origin` rồi cập nhật (`merge` hoặc `rebase`) từ `origin/master` trước, PR rất dễ dính conflict hoặc chạy lỗi khi ghép chung với code mới của nhóm.
 
-## 3. Nhánh `feature/*` khác `topic/*` như thế nào? (Slide 35)
-- **`feature/*`** dùng cho các **tính năng chức năng của sản phẩm** (ví dụ: `feature/cart-print`, `feature/search-by-title`, `feature/discount`), thường có tác động trực tiếp đến hành vi phần mềm và cần unit test.
-- **`topic/*`** dùng cho các **công việc chủ đề phi tính năng** như tài liệu, cấu hình, mẫu PR, CI/CD, chuẩn bị phát hành (ví dụ: `topic/pr-template`, `topic/use-case-diagram`, `topic/prepare-release-1.0.0`, `topic/ci-unit-tests`).
-- Cả hai đều được cắt từ `master` và merge trở lại `master` qua Pull Request.
+Đồng bộ sớm giúp tự xử lý xung đột trên máy mình và chạy lại test trên đúng trạng thái sắp được merge, đỡ mất công người review phải đợi mình sửa đi sửa lại.
 
-## 4. So sánh 3 kiểu merge trên GitHub (Slide 34)
+## 2. Khi nào không được dùng `git rebase`?
+
+Không nên rebase các nhánh dùng chung như `master`, `release/*`, hoặc nhánh tính năng mà người khác cũng đang checkout về làm chung. Lý do là rebase viết lại lịch sử và tạo ra toàn bộ commit SHA mới. Nếu đẩy lên bằng `push --force`, lịch sử giữa các máy sẽ lệch nhau, dễ đè mất commit của bạn cùng nhóm.
+
+Em chỉ dùng rebase trên các commit cục bộ chưa push, hoặc nhánh cá nhân mình chắc chắn chỉ một mình mình đụng tới (và khi push thì dùng `--force-with-lease`).
+
+## 3. Nhánh `feature/*` khác `topic/*` như thế nào?
+
+Nhánh `feature/*` dành cho các chức năng trực tiếp của phần mềm, có ảnh hưởng đến hành vi chạy và thường cần thêm unit test (ví dụ `feature/cart-print`, `feature/search-by-title`, `feature/discount`).
+
+Nhánh `topic/*` dành cho các đầu việc hỗ trợ không phải tính năng sản phẩm, chẳng hạn cấu hình repo, viết tài liệu, tạo template PR, chuẩn bị release hay thiết lập CI (ví dụ `topic/pr-template`, `topic/use-case-diagram`, `topic/ci-unit-tests`). Cả hai loại đều tạo từ `master` và merge lại vào `master` qua PR.
+
+## 4. So sánh ba kiểu merge trên GitHub
+
 | Tiêu chí | Merge commit | Squash and merge | Rebase and merge |
 | --- | --- | --- | --- |
-| Giữ commit chi tiết | Có | Không (gộp thành 1 commit) | Có (SHA mới) |
+| Giữ từng commit chi tiết | Có | Không (gộp lại thành 1 commit) | Có (nhưng đổi SHA mới) |
 | Lịch sử tuyến tính | Không (có nhánh rẽ) | Có | Có |
-| Revert cả tính năng | 1 lệnh (`git revert -m 1 <sha>`) | 1 lệnh (`git revert <sha>`) | Phải revert từng commit |
+| Revert cả tính năng | 1 lệnh (`git revert -m 1 <sha>`) | 1 lệnh (`git revert <sha>`) | Phải revert từng commit lẻ |
