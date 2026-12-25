@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của dự án **AIMS-mini** được ghi nhậ
 ## [Unreleased]
 ### Added
 - `Cart.sort_by_title()` và `Cart.sort_by_cost()` kèm unit test
+- Hàm `search_by_category()` trong `aims/search.py` kèm unit test
 
 ## [1.0.0] - 2026-12-25
 ### Added
