@@ -9,6 +9,10 @@ Mọi thay đổi đáng chú ý của dự án **AIMS-mini** được ghi nhậ
 - `Cart.sort_by_title()` và `Cart.sort_by_cost()` kèm unit test
 - Hàm `search_by_category()` trong `aims/search.py` kèm unit test
 
+## [1.0.1] - 2026-12-25
+### Fixed
+- `search_by_title()` không phân biệt hoa thường (#22)
+
 ## [1.0.0] - 2026-12-25
 ### Added
 - Mẫu Pull Request `.github/pull_request_template.md` và sơ đồ use case `docs/use-case.md`
