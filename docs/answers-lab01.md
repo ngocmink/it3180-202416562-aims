@@ -1,21 +1,25 @@
 # Câu hỏi thảo luận – Lab 01
 
-## 1. Cấu hình `--global` được lưu ở đâu? Khác gì so với `--local`? (Slide 19)
-- **`--global`** được lưu trong tệp cấu hình riêng của người dùng hệ điều hành (`~/.gitconfig`, trên Windows là `C:\Users\<user>\.gitconfig`). Cấu hình này áp dụng mặc định cho **mọi repository** của người dùng đó trên máy.
-- **`--local`** (mặc định khi chạy `git config`) được lưu trong `.git/config` của **từng repository cụ thể**.
-- **Độ ưu tiên:** `--local` ghi đè `--global` (và `--global` ghi đè `--system`). Do đó có thể đặt email cá nhân ở `--global` và đặt email trường (`@sis.hust.edu.vn`) ở `--local` cho repo môn học.
+## 1. Cấu hình `--global` được lưu ở đâu và khác gì so với `--local`?
 
-## 2. Vì sao dùng `git mv` thay vì xóa rồi tạo lại tệp? (Slide 26)
-- `git mv dvd.py aims/dvd.py` thực hiện đồng thời đổi tên tệp trên working tree và đưa cả thao tác xóa cũ + thêm mới vào staging area.
-- Git nhận diện chính xác trạng thái là **renamed** (đặc biệt trên tab *Files changed* của Pull Request thay vì xóa + thêm toàn bộ), giúp review rõ ràng hơn.
-- Khi tra cứu lịch sử với `git log --follow -- aims/cart.py`, toàn bộ commit trước khi di chuyển vẫn được nối liền mạch (quan trọng cho kiểm toán cấu hình và `git blame`).
+Cấu hình `--global` được lưu trong file `.gitconfig` ở thư mục người dùng (trên Windows là `C:\Users\<tên-user>\.gitconfig`) và áp dụng cho toàn bộ repo của người đó trên máy. Còn `--local` (mặc định khi gõ `git config`) chỉ nằm trong `.git/config` của đúng repo hiện tại.
 
-## 3. `release/lab01` có phải là baseline không? (Slide 26)
-- **Có.** Trong Quản lý cấu hình phần mềm (SCM), *baseline* là một phiên bản đã được thống nhất/đóng băng để làm mốc bàn giao hoặc tham chiếu và chỉ thay đổi qua quy trình kiểm soát.
-- Nhánh `release/lab01` được cắt ra từ `master` tại thời điểm nộp bài Lab 01 để đóng băng phiên bản đã nộp (sau đó ở Lab 04 sẽ được gắn thêm annotated tag bất biến `v0.1.0`). Lưu ý thêm: *nhánh* `release/lab01` có thể tiến lên nếu có `hotfix`, còn *tag* `v0.1.0` không bao giờ di chuyển.
+Về thứ tự ưu tiên, `--local` ghi đè `--global` và `--global` ghi đè `--system`. Nhờ vậy em có thể để email cá nhân ở mức global, còn các repo bài tập trên trường thì cấu hình riêng email `@sis.hust.edu.vn` ở mức local cho khỏi nhầm.
 
-## 4. Vì sao không commit thẳng lên `master` dù làm một mình? (Slide 26)
-- **Giữ `master` luôn ở trạng thái ổn định** (có thể chạy/phát hành bất cứ lúc nào); mọi thử nghiệm hay chỉnh sửa đều được cô lập trên nhánh riêng (`refactor/*`, `feature/*`, `topic/*`).
-- **Tạo lịch sử và bằng chứng thay đổi rõ ràng** thông qua mô tả Pull Request (mục đích, thay đổi, cách kiểm thử) và cho phép tự review lại diff trước khi merge.
-- **Khả năng hoàn tác dễ dàng:** khi gộp qua merge commit, có thể `git revert -m 1 <sha>` cả một nhóm thay đổi chỉ bằng một lệnh.
-- **Rèn thói quen quy trình chuẩn** sẵn sàng khi làm nhóm (nơi `master` luôn bật branch protection) và khi tích hợp CI/CD chạy test tự động trên mỗi PR.
+## 2. Vì sao nên dùng `git mv` thay vì xóa rồi tạo lại file?
+
+Khi chạy `git mv dvd.py aims/dvd.py`, Git vừa đổi vị trí file trong thư mục làm việc vừa đưa sẵn cả thay đổi cũ và mới vào staging area. Trên tab Files changed của Pull Request, Git sẽ ghi nhận đây là thao tác đổi tên (renamed) chứ không phải xóa hết rồi thêm lại cả file, nhìn dễ review hơn hẳn.
+
+Quan trọng hơn là giữ được lịch sử. Khi chạy `git log --follow -- aims/cart.py`, em vẫn xem tiếp được các commit từ thời file còn nằm ở thư mục gốc. Nếu xóa đi tạo lại bằng tay rồi chỉnh sửa nhiều, rất dễ bị đứt mạch lịch sử khi cần truy vết bằng `git blame`.
+
+## 3. `release/lab01` có phải là baseline không?
+
+Có. Trong quản lý cấu hình phần mềm, baseline là phiên bản đã chốt lại ở một mốc bàn giao để làm tham chiếu, không tùy tiện sửa trực tiếp. Ở đây nhánh `release/lab01` được tạo từ `master` lúc nộp bài Lab 01 nên chính là baseline của bài này.
+
+Có một điểm cần phân biệt giữa nhánh release và tag: sau này ở Lab 04 em có gắn thêm annotated tag `v0.1.0` tại đầu `release/lab01`. Nếu có lỗi cần vá gấp thì nhánh `release/lab01` vẫn có thể tiến thêm commit hotfix qua PR, còn tag `v0.1.0` thì giữ nguyên cố định, không bao giờ dời đi.
+
+## 4. Vì sao làm một mình vẫn không nên commit thẳng lên `master`?
+
+Lý do chính là giữ `master` luôn ở trạng thái chạy được. Mọi chỉnh sửa dù nhỏ em đều tách ra nhánh riêng (`refactor/*`, `feature/*`, `topic/*`), kiểm tra lại diff qua Pull Request rồi mới merge vào. Cách này giúp mình tự soát lại code trước khi gộp, đồng thời sau này muốn bỏ cả một phần thay đổi chỉ cần `git revert -m 1 <sha>` của merge commit đó là xong.
+
+Ngoài ra, lúc làm bài tập lớn theo nhóm hay dùng CI/CD, `master` kiểu gì cũng bị khóa branch protection. Tập quen quy trình tạo nhánh và mở PR ngay từ bài cá nhân giúp đỡ lúng túng khi ghép nhóm.
